@@ -36,7 +36,7 @@
       height: 100%;
       object-fit: cover;
     }
-    video { transform: scaleX(-1); }
+    video.mirrored { transform: scaleX(-1); }
     #reference {
       object-fit: contain;
       opacity: .35;
@@ -120,6 +120,12 @@
     if (!f) return;
     if (referenceUrl) URL.revokeObjectURL(referenceUrl);
     referenceUrl = URL.createObjectURL(f);
+    reference.onload = () => {
+      if (reference.naturalWidth && reference.naturalHeight) {
+        document.querySelector('.stage').style.aspectRatio =
+          `${reference.naturalWidth} / ${reference.naturalHeight}`;
+      }
+    };
     reference.src = referenceUrl;
     reference.style.display = 'block';
     status.textContent = '기준 사진을 불러왔습니다.';
@@ -144,6 +150,7 @@
       });
 
       video.srcObject = stream;
+      video.classList.toggle('mirrored', facingMode === 'user');
       switchBtn.disabled = false;
       captureBtn.disabled = false;
       cameraBtn.textContent = '카메라 재시작';
@@ -176,9 +183,17 @@
 
     const ctx = canvas.getContext('2d');
 
-    // 미러링은 미리보기에서만 적용했으므로,
-    // 실제 촬영 결과는 카메라 프레임 그대로 저장한다.
-    ctx.drawImage(video, 0, 0, w, h);
+    // 전면 카메라는 미리보기와 저장 결과가 같은 방향이 되도록 미러링한다.
+    // 후면 카메라는 원본 방향 그대로 저장한다.
+    if (facingMode === 'user') {
+      ctx.save();
+      ctx.translate(w, 0);
+      ctx.scale(-1, 1);
+      ctx.drawImage(video, 0, 0, w, h);
+      ctx.restore();
+    } else {
+      ctx.drawImage(video, 0, 0, w, h);
+    }
 
     canvas.toBlob(blob => {
       if (!blob) return;
