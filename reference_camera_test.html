@@ -2,215 +2,335 @@
 <html lang="ko">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <title>Reference Camera Test</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+  <title>Pro Camera Reference</title>
   <style>
-    * { box-sizing: border-box; }
+    :root {
+      --safe-top: env(safe-area-inset-top);
+      --safe-bottom: env(safe-area-inset-bottom);
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     html, body {
-      margin: 0; min-height: 100%; background: #111; color: #eee;
-      font-family: system-ui, sans-serif;
+      margin: 0; height: 100%; background: #000; color: #fff;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      overflow: hidden; touch-action: manipulation;
     }
-    body { display: flex; justify-content: center; }
-    .app { width: min(100%, 720px); padding: 16px; }
-    h1 { font-size: 20px; margin: 0 0 12px; }
-    .controls { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
-    button, label {
-      border: 0; border-radius: 8px; padding: 10px 13px;
-      background: #333; color: #fff; font-size: 14px;
-    }
-    button:disabled { opacity: .45; }
-    input[type=file] { display: none; }
 
-    .stage {
+    .app-container {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      max-width: 500px;
+      margin: 0 auto;
       position: relative;
-      width: 100%;
-      aspect-ratio: 3 / 4;
-      overflow: hidden;
-      background: #000;
-      border-radius: 12px;
     }
-    video, #reference {
+
+    /* Top Bar */
+    .top-bar {
+      height: calc(60px + var(--safe-top));
+      padding-top: var(--safe-top);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-inline: 20px;
+      z-index: 10;
+      background: rgba(0,0,0,0.4);
+    }
+    .icon-btn {
+      background: none; border: none; color: #fff;
+      font-size: 18px; cursor: pointer; padding: 10px;
+      display: flex; align-items: center; justify-content: center;
+    }
+
+    /* Viewport / Stage */
+    .viewport {
+      flex: 1;
+      position: relative;
+      background: #111;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    #video, #reference {
       position: absolute;
-      inset: 0;
       width: 100%;
       height: 100%;
       object-fit: cover;
     }
     video.mirrored { transform: scaleX(-1); }
     #reference {
-      object-fit: contain;
-      opacity: .35;
+      opacity: 0.35;
       pointer-events: none;
       display: none;
     }
-    .hint {
-      margin: 10px 0 0;
-      color: #aaa;
+
+    /* Grid Overlay */
+    .grid {
+      position: absolute; inset: 0;
+      pointer-events: none;
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      grid-template-rows: 1fr 1fr 1fr;
+      opacity: 0; transition: opacity 0.3s;
+    }
+    .grid.active { opacity: 0.3; }
+    .grid div { border: 0.5px solid #fff; }
+
+    /* Bottom Controls */
+    .bottom-bar {
+      height: calc(160px + var(--safe-bottom));
+      padding-bottom: var(--safe-bottom);
+      background: #000;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 10;
+    }
+
+    .mode-selector {
       font-size: 13px;
-      line-height: 1.4;
+      font-weight: 600;
+      letter-spacing: 1px;
+      color: #ffd400;
+      margin-bottom: 25px;
+      text-transform: uppercase;
     }
-    #result {
-      display: none;
+
+    .shutter-row {
       width: 100%;
-      margin-top: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-evenly;
+    }
+
+    .shutter-btn {
+      width: 72px; height: 72px;
+      border-radius: 50%;
+      background: #fff;
+      border: 5px solid #000;
+      outline: 2px solid #fff;
+      cursor: pointer;
+      transition: transform 0.1s;
+    }
+    .shutter-btn:active { transform: scale(0.9); }
+    .shutter-btn:disabled { background: #444; outline-color: #444; }
+
+    .preview-thumb {
+      width: 44px; height: 44px;
+      border-radius: 8px;
+      background: #222;
+      border: 1px solid #444;
+      overflow: hidden;
+      cursor: pointer;
+    }
+    .preview-thumb img { width: 100%; height: 100%; object-fit: cover; }
+
+    .switch-btn {
+      width: 44px; height: 44px;
+      border-radius: 50%;
+      background: #222;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer;
+    }
+
+    /* Toast Status */
+    .status-toast {
+      position: absolute;
+      top: 80px; left: 50%;
+      transform: translateX(-50%);
+      background: rgba(0,0,0,0.7);
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 12px;
+      color: #eee;
+      z-index: 20;
+      pointer-events: none;
+      opacity: 0; transition: opacity 0.3s;
+    }
+    .status-toast.show { opacity: 1; }
+
+    /* File Input hidden */
+    #file-input { display: none; }
+
+    /* Opacity Control Overlay */
+    .overlay-controls {
+      position: absolute;
+      bottom: 20px;
+      width: 80%;
+      left: 10%;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      background: rgba(0,0,0,0.5);
+      padding: 15px;
       border-radius: 12px;
+      backdrop-filter: blur(5px);
+      z-index: 15;
     }
-    #download {
-      display: none;
-      margin-top: 8px;
-      text-decoration: none;
-      text-align: center;
+    input[type=range] {
+      width: 100%;
+      accent-color: #ffd400;
     }
-    .status { min-height: 20px; margin: 8px 0; color: #bbb; font-size: 13px; }
+    .label-row {
+      display: flex; justify-content: space-between; font-size: 12px;
+    }
   </style>
 </head>
 <body>
-  <main class="app">
-    <h1>Reference Camera Test</h1>
-
-    <div class="controls">
-      <label>
-        기준 사진 선택
-        <input id="file" type="file" accept="image/*">
-      </label>
-      <button id="camera">카메라 시작</button>
-      <button id="switch" disabled>전/후면 전환</button>
-      <button id="capture" disabled>촬영</button>
-      <button id="opacity">투명도 35%</button>
+  <div class="app-container">
+    <div class="top-bar">
+      <button class="icon-btn" onclick="document.getElementById('file-input').click()">📁</button>
+      <button class="icon-btn" id="grid-toggle">#️⃣</button>
+      <button class="icon-btn" id="opacity-toggle">🌓</button>
     </div>
 
-    <div id="status" class="status">기준 사진을 선택하고 카메라를 시작하세요.</div>
-
-    <div class="stage">
+    <div class="viewport">
+      <div id="status" class="status-toast">Ready</div>
       <video id="video" autoplay playsinline muted></video>
       <img id="reference" alt="reference">
+      <div class="grid" id="grid-lines">
+        <div></div><div></div><div></div>
+        <div></div><div></div><div></div>
+        <div></div><div></div><div></div>
+      </div>
+
+      <div class="overlay-controls" id="opacity-panel" style="display: none;">
+        <div class="label-row">
+          <span>Reference Opacity</span>
+          <span id="opacity-val">35%</span>
+        </div>
+        <input type="range" id="opacity-slider" min="0" max="100" value="35">
+      </div>
     </div>
 
-    <canvas id="canvas" hidden></canvas>
-    <img id="result" alt="촬영 결과">
-    <a id="download" class="button" download="photo.jpg">촬영 결과 저장</a>
+    <div class="bottom-bar">
+      <div class="mode-selector">PHOTO REFERENCE</div>
+      <div class="shutter-row">
+        <div class="preview-thumb" id="gallery-preview">
+          <img id="thumb-img" style="display:none">
+        </div>
+        <button class="shutter-btn" id="capture" disabled></button>
+        <div class="switch-btn" id="switch">🔄</div>
+      </div>
+    </div>
+  </div>
 
-    <p class="hint">
-      화면에는 기준 사진이 반투명하게 겹쳐 보이고, 촬영 결과에는 카메라 영상만 저장됩니다.
-      브라우저에서 카메라 권한을 허용해야 합니다.
-    </p>
-  </main>
+  <input type="file" id="file-input" accept="image/*">
+  <canvas id="canvas" hidden></canvas>
 
-<script>
-(() => {
-  const file = document.querySelector('#file');
-  const cameraBtn = document.querySelector('#camera');
-  const switchBtn = document.querySelector('#switch');
-  const captureBtn = document.querySelector('#capture');
-  const opacityBtn = document.querySelector('#opacity');
-  const video = document.querySelector('#video');
-  const reference = document.querySelector('#reference');
-  const canvas = document.querySelector('#canvas');
-  const result = document.querySelector('#result');
-  const download = document.querySelector('#download');
-  const status = document.querySelector('#status');
+  <script>
+    (() => {
+      const fileInput = document.getElementById('file-input');
+      const video = document.getElementById('video');
+      const reference = document.getElementById('reference');
+      const captureBtn = document.getElementById('capture');
+      const switchBtn = document.getElementById('switch');
+      const gridToggle = document.getElementById('grid-toggle');
+      const opacityToggle = document.getElementById('opacity-toggle');
+      const opacitySlider = document.getElementById('opacity-slider');
+      const opacityPanel = document.getElementById('opacity-panel');
+      const opacityVal = document.getElementById('opacity-val');
+      const status = document.getElementById('status');
+      const thumbImg = document.getElementById('thumb-img');
+      const canvas = document.getElementById('canvas');
 
-  let stream = null;
-  let facingMode = 'environment';
-  let referenceUrl = null;
-  let opacity = 0.35;
+      let stream = null;
+      let facingMode = 'environment';
+      let referenceUrl = null;
 
-  file.addEventListener('change', () => {
-    const f = file.files?.[0];
-    if (!f) return;
-    if (referenceUrl) URL.revokeObjectURL(referenceUrl);
-    referenceUrl = URL.createObjectURL(f);
-    reference.onload = () => {
-      if (reference.naturalWidth && reference.naturalHeight) {
-        document.querySelector('.stage').style.aspectRatio =
-          `${reference.naturalWidth} / ${reference.naturalHeight}`;
+      function showToast(msg) {
+        status.textContent = msg;
+        status.classList.add('show');
+        setTimeout(() => status.classList.remove('show'), 2000);
       }
-    };
-    reference.src = referenceUrl;
-    reference.style.display = 'block';
-    status.textContent = '기준 사진을 불러왔습니다.';
-  });
 
-  async function startCamera() {
-    if (!navigator.mediaDevices?.getUserMedia) {
-      status.textContent = '이 브라우저에서는 카메라 API를 사용할 수 없습니다.';
-      return;
-    }
-
-    if (stream) stream.getTracks().forEach(t => t.stop());
-
-    try {
-      stream = await navigator.mediaDevices.getUserMedia({
-        video: {
-          facingMode,
-          width: { ideal: 1920 },
-          height: { ideal: 1080 }
-        },
-        audio: false
+      fileInput.addEventListener('change', () => {
+        const f = fileInput.files?.[0];
+        if (!f) return;
+        if (referenceUrl) URL.revokeObjectURL(referenceUrl);
+        referenceUrl = URL.createObjectURL(f);
+        reference.src = referenceUrl;
+        reference.style.display = 'block';
+        showToast('Reference Loaded');
       });
 
-      video.srcObject = stream;
-      video.classList.toggle('mirrored', facingMode === 'user');
-      switchBtn.disabled = false;
-      captureBtn.disabled = false;
-      cameraBtn.textContent = '카메라 재시작';
-      status.textContent = '카메라 준비 완료.';
-    } catch (e) {
-      status.textContent = `카메라를 열 수 없습니다: ${e.name || e.message}`;
-    }
-  }
+      async function startCamera() {
+        if (stream) stream.getTracks().forEach(t => t.stop());
+        try {
+          stream = await navigator.mediaDevices.getUserMedia({
+            video: { facingMode, width: { ideal: 1920 }, height: { ideal: 1080 } },
+            audio: false
+          });
+          video.srcObject = stream;
+          video.classList.toggle('mirrored', facingMode === 'user');
+          captureBtn.disabled = false;
+          showToast('Camera Active');
+        } catch (e) {
+          showToast('Camera Error');
+          console.error(e);
+        }
+      }
 
-  cameraBtn.addEventListener('click', startCamera);
+      // Initial start attempt
+      startCamera();
 
-  switchBtn.addEventListener('click', async () => {
-    facingMode = facingMode === 'environment' ? 'user' : 'environment';
-    await startCamera();
-  });
+      switchBtn.addEventListener('click', () => {
+        facingMode = facingMode === 'environment' ? 'user' : 'environment';
+        startCamera();
+      });
 
-  opacityBtn.addEventListener('click', () => {
-    opacity = opacity >= 0.75 ? 0.15 : opacity + 0.2;
-    reference.style.opacity = opacity;
-    opacityBtn.textContent = `투명도 ${Math.round(opacity * 100)}%`;
-  });
+      gridToggle.addEventListener('click', () => {
+        document.getElementById('grid-lines').classList.toggle('active');
+      });
 
-  captureBtn.addEventListener('click', () => {
-    if (!stream || video.readyState < 2) return;
+      opacityToggle.addEventListener('click', () => {
+        opacityPanel.style.display = opacityPanel.style.display === 'none' ? 'flex' : 'none';
+      });
 
-    const w = video.videoWidth;
-    const h = video.videoHeight;
-    canvas.width = w;
-    canvas.height = h;
+      opacitySlider.addEventListener('input', (e) => {
+        const v = e.target.value;
+        reference.style.opacity = v / 100;
+        opacityVal.textContent = v + '%';
+      });
 
-    const ctx = canvas.getContext('2d');
+      captureBtn.addEventListener('click', () => {
+        if (!stream || video.readyState < 2) return;
+        const w = video.videoWidth;
+        const h = video.videoHeight;
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext('2d');
 
-    // 전면 카메라는 미리보기와 저장 결과가 같은 방향이 되도록 미러링한다.
-    // 후면 카메라는 원본 방향 그대로 저장한다.
-    if (facingMode === 'user') {
-      ctx.save();
-      ctx.translate(w, 0);
-      ctx.scale(-1, 1);
-      ctx.drawImage(video, 0, 0, w, h);
-      ctx.restore();
-    } else {
-      ctx.drawImage(video, 0, 0, w, h);
-    }
+        if (facingMode === 'user') {
+          ctx.save();
+          ctx.translate(w, 0);
+          ctx.scale(-1, 1);
+          ctx.drawImage(video, 0, 0, w, h);
+          ctx.restore();
+        } else {
+          ctx.drawImage(video, 0, 0, w, h);
+        }
 
-    canvas.toBlob(blob => {
-      if (!blob) return;
-      const url = URL.createObjectURL(blob);
-      result.src = url;
-      result.style.display = 'block';
-      download.href = url;
-      download.style.display = 'block';
-      status.textContent = `촬영 완료: ${w} × ${h}px`;
-    }, 'image/jpeg', 0.92);
-  });
+        const dataUrl = canvas.toDataURL('image/jpeg', 0.95);
+        thumbImg.src = dataUrl;
+        thumbImg.style.display = 'block';
+        
+        // Auto-download for convenience in test
+        const link = document.createElement('a');
+        link.download = `photo_${Date.now()}.jpg`;
+        link.href = dataUrl;
+        link.click();
+        
+        showToast('Captured & Saved');
+      });
 
-  window.addEventListener('beforeunload', () => {
-    if (stream) stream.getTracks().forEach(t => t.stop());
-    if (referenceUrl) URL.revokeObjectURL(referenceUrl);
-  });
-})();
-</script>
+      // Prevention of accidental zoom on double tap
+      document.addEventListener('touchstart', (e) => {
+        if (e.touches.length > 1) e.preventDefault();
+      }, { passive: false });
+    })();
+  </script>
 </body>
 </html>
