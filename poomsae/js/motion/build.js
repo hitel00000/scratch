@@ -225,10 +225,12 @@ export function buildForm(F) {
   }
   { const q = seq(P);
     const target = Math.round(P.th / (2 * Math.PI)) * 2 * Math.PI, turn = target - P.th;
-    q.add(0.75, Q => { Q.th = target; placeStance(Q, { f: 'L', st: 'naranhi', lead: 'L' }); Q.twist = 0; Q.arms.L = readyA(-1); Q.arms.R = readyA(1); }, { ease: 'io', step: 'L', turn });
+    /* 바로: 품새마다 옮기는 발이 다르다 (6장은 오른발을 뒤로 빼서 모은다) */
+    const ef = F.endFoot || 'L';
+    q.add(0.75, Q => { Q.th = target; placeStance(Q, { f: ef, st: 'naranhi', lead: ef }); Q.twist = 0; Q.look = 0; Q.arms.L = readyA(-1); Q.arms.R = readyA(1); }, { ease: 'io', step: ef, turn });
     q.add(0.6);
     out.push({ kind: 'end', label: '바로', stance: '나란히서기', tech: '바로',
-      tip: `${turn >= 0 ? '왼쪽' : '오른쪽'}으로 ${Math.round(Math.abs(turn) / DEG)}° 돌아 왼발을 당겨 준비 자세로`, keys: q.keys, dur: q.t });
+      tip: `${Math.abs(turn) > 1e-3 ? `${turn >= 0 ? '왼쪽' : '오른쪽'}으로 ${Math.round(Math.abs(turn) / DEG)}° 돌아 ` : ''}${KO(ef)}발을 ${F.endFoot ? '뒤로 빼' : '당겨'} 준비 자세로`, keys: q.keys, dur: q.t });
   }
   return out;
 }

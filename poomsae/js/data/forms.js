@@ -108,7 +108,7 @@ export const FORMS = [
     { t: 90,   f: 'L', st: 'gubi', lead: 'L', tech: [['arae', 'L'], ['an', 'R']] },
     { t: 0,    f: 'R', st: 'kkoa', lead: 'R', kick: true, jump: true, tech: [['deung', 'R']], kihap: true },
   ]},
-  { key: '6', name: '태극 6장', tri: '☵', hanja: '坎', mean: '물', moves: [
+  { key: '6', name: '태극 6장', tri: '☵', hanja: '坎', mean: '물', endFoot: 'R', moves: [
     { t: 90,   f: 'L', st: 'gubi', lead: 'L', tech: [['arae', 'L']] },
     { t: 0,    f: 'R', st: 'dwit', lead: 'L', kick: true, back: true, tech: [['bakkatM', 'L']] },
     { t: -180, f: 'R', st: 'gubi', lead: 'R', tech: [['arae', 'R']] },
