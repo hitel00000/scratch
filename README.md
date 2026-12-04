@@ -8,8 +8,8 @@
 |---|---|---|
 | `site/` | Pages 로 배포되는 정적 파일 | O |
 | `site/index.html` | 목록 페이지 | O |
-| `site/camera/` | 카메라 테스트 도구 | O |
-| `site/reference_camera_test.html` | 옛 주소 → `camera/` 로 이동 안내 | O |
+| `site/camera/` | 카메라 테스트 도구 (`pro-camera.html`) | O |
+| `site/reference_camera_test.html` | 옛 주소 → `camera/pro-camera.html` 로 넘김 | O |
 | `site/poomsae/` | 태극 품새 3D 따라하기 (ES 모듈, three.js) | O |
 | `docs/` | 설계·작업 메모, 남은 과제 | X |
 | `tools/` | 로컬 개발 도구 | X |
