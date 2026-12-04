@@ -55,6 +55,7 @@ export function describe(mv) {
   if (mv.kick) {
     const k = KO(mv.f), kn = KICK_NAME[mv.kick === true ? 'ap' : mv.kick];
     if (mv.kick === 'dubal') return `${k}발로 차고 뛰어올라 ${KO(oth(mv.f))}발로 한 번 더 차기`;
+    if (mv.kick === 'ttwieo') return `${k}발 앞차기 후 그 발을 내리지 않고 ${KO(oth(mv.f))}발로 뛰어 앞차기`;
     if (mv.jump) return `${k}발 ${kn} 후 앞으로 뛰어 꼬아서기로 내려서기`;
     if (mv.back && mv.step) return `${k}발 ${kn} 후 제자리로, ${KO(mv.step)}발을 뒤로 빼기`;
     if (mv.back) return `${k}발 ${kn} 후 차던 발을 제자리로 되돌리기`;
@@ -113,7 +114,7 @@ export function addKick(q, P, mv, ready) {
       q.add(0.12, Q => { Q.feet[k] = at(0.90, 0.03, 1.10, -0.3); }, { ease: 'out' });
     }
     kickT = q.t;
-    if (type === 'dubal') {
+    if (type === 'dubal' || type === 'ttwieo') {
       /* 두 번째 발은 공중에서 찬다 */
       const at2 = (d, l, y, pitch) => ({ x: px + f[0] * d - s[0] * sg * l, z: pz + f[1] * d - s[1] * sg * l, y, yaw: th0, pitch });
       q.add(0.14, Q => { Q.pel = { x: px + f[0] * 0.30, z: pz + f[1] * 0.30, h: 1.0 }; Q.kw[o] = 1;
@@ -129,11 +130,11 @@ export function addKick(q, P, mv, ready) {
       q.add(0.15, Q => { Q.th = th0; Q.feet[o].yaw = th0; Q.feet[k] = at(0.32, 0.08, 0.50, 0.9); }, { ease: 'io' });
     }
   }
-  if (type === 'dubal' || mv.jump) {
+  if (type === 'dubal' || type === 'ttwieo' || mv.jump) {
     /* 착지: 먼저 찬 발(두발당성) 또는 찬 발(뛰어 꼬아서기)을 디딘 뒤 반대 발 배치 */
     q.add(0.28, Q => {
       Q.th = th0; Q.kw.L = Q.kw.R = 0;
-      const d = type === 'dubal' ? 0.55 : type === 'mureup' ? 0.6 : 0.9;
+      const d = type === 'dubal' ? 0.55 : type === 'ttwieo' ? 1.2 : type === 'mureup' ? 0.6 : 0.9;
       Q.feet[k] = { x: px + f[0] * d, z: pz + f[1] * d, y: 0, yaw: th0, pitch: 0 };
       placeStance(Q, { f: o, st: mv.st, lead: mv.lead }); ready(Q);
     }, { ease: 'out' });
@@ -141,7 +142,7 @@ export function addKick(q, P, mv, ready) {
     q.add(0.32, Q => {
       Q.th = th0; Q.kw[k] = 0; delete Q.feet[k].kneeYaw; delete Q.feet[k].point; delete Q.feet[k].roll;
       if (mv.back) { if (mv.st && !mv.step) placeStance(Q, mv); else { Q.feet[k] = clone(P.feet[k]); settle(Q); } }
-      else if (mv.step) placeStance(Q, { f: k, st: 'ap', lead: k });
+      else if (mv.step) placeStance(Q, { f: k, st: mv.land || 'ap', lead: k });
       else { Q.th = th0 + (mv.t || 0) * DEG; placeStance(Q, mv); }
       if (mv.step) guardArms(Q); else ready(Q);
     }, { ease: 'io' });

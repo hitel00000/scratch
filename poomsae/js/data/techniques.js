@@ -125,4 +125,4 @@ export const TECH_NAME = { arae: '아래막기', an: '몸통막기', olgul: '얼
   oesanteul: '외산틀막기', danggyeo: '당겨 턱지르기', geodeureoBakkat: '거들어 몸통바깥막기', geodeureoArae: '거들어 아래막기', sonAraeOne: '손날 아래막기', deungGeo: '등주먹 거들어 얼굴앞치기' };
 /* 양손이 대칭이라 '왼/오른'을 붙이지 않는 기술 */
 export const BOTH = new Set(['hechyeo', 'bojumeok', 'hechyeoMom', 'jeothyeo', 'eotgeoreo']);
-export const KICK_NAME = { ap: '앞차기', yeop: '옆차기', dollyeo: '돌려차기', pyojeok: '표적차기', mureup: '무릎치기', dubal: '두발당성 앞차기' };
+export const KICK_NAME = { ap: '앞차기', yeop: '옆차기', dollyeo: '돌려차기', pyojeok: '표적차기', mureup: '무릎치기', dubal: '두발당성 앞차기', ttwieo: '앞차고 뛰어앞차기' };
