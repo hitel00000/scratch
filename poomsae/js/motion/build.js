@@ -183,6 +183,12 @@ export function buildForm(F) {
       }, { ease: 'io', step: lf });
       q.add(0.42, Q => { placeStance(Q, { f: bf, st: mv.st, lead: lf }); ready(Q); }, { ease: 'io', step: bf });
     } else if (mv.f) q.add(turnDur(mv.t), Q => { Q.th += mv.t * DEG; newLine(Q, mv.t, mv.f); placeStance(Q, mv); ready(Q); }, { ease: 'io', step: mv.f, turn: (mv.t || 0) * DEG });
+    if (mv.draw) q.add(0.3, Q => {
+      /* 중심이 앞으로 실리며 뒷발을 앞발 쪽으로 끌어 온다 */
+      const fr = Q.feet[mv.lead], bk = Q.feet[oth(mv.lead)];
+      Q.feet[oth(mv.lead)] = { ...bk, x: bk.x + (fr.x - bk.x) * mv.draw, z: bk.z + (fr.z - bk.z) * mv.draw };
+      settle(Q);
+    }, { ease: 'io', step: oth(mv.lead) });
     const moved = !!(mv.kick || mv.pivot || mv.shift || mv.f);
     techs.forEach((tc, j) => {
       if (!(j === 0 && moved)) q.add(j > 0 ? 0.14 : 0.2, Q => { setArms(Q, tc.d.prep, tc); Q.twist = tc.d.twP * stw; }, { ease: 'io' });

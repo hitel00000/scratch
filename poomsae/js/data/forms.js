@@ -153,8 +153,8 @@ export const FORMS = [
     { t: 90,   f: 'R', st: 'juchum', lead: 'R', kick: 'pyojeok', tech: [['palgupSide', 'R']] },
     { t: -90,  f: 'R', st: 'ap',   lead: 'R', tech: [['deungBakkat', 'R']] },
     { t: -90,  f: 'L', st: 'juchum', lead: 'L', kick: 'pyojeok', tech: [['palgupSide', 'L']] },
-    { t: 0,    f: null,                       tech: [['yeopMak', 'L']] },
-    { t: 180,  f: 'R', st: 'juchum', lead: 'R', tech: [['yeopJireugi', 'R']], kihap: true, note: '오른발을 왼발 앞으로 옮기며 왼쪽으로 돌아 주춤서기, 오른쪽으로 옆지르기' },
+    { t: 90,   f: 'R', st: 'ap', lead: 'R', draw: 0.5, tech: [['yeopMak', 'L']], note: '주춤서기에서 일어서며 오른발을 옮겨 오른앞서기로 방향을 바꾸고, 왼발을 약간 당겨 오며 왼 한손날 옆막기' },
+    { t: 90,   f: 'R', st: 'juchum', lead: 'R', tech: [['yeopJireugi', 'R']], kihap: true, note: '오른발을 왼발 앞으로 옮기며 왼쪽으로 돌아 주춤서기, 오른쪽으로 옆지르기' },
   ]},
   { key: '8', name: '태극 8장', tri: '☷', hanja: '坤', mean: '땅', moves: [
     { t: 0,    f: 'L', st: 'dwit', lead: 'L', tech: [['geodeureoBakkat', 'L']] },
