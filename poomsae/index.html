@@ -1,0 +1,63 @@
+<!doctype html><html lang="ko"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
+<title>태극 품새 따라하기</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Sans+KR:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="css/style.css">
+</head><body>
+<div class="app">
+  <header>
+    <div class="brand"><h1>태극 품새</h1><span>보면서 따라하기</span></div>
+    <nav class="forms" id="forms" aria-label="품새 선택"></nav>
+  </header>
+
+  <main class="stage" id="stage">
+    <div class="vp" id="vp">
+      <canvas id="c" aria-label="태극 품새 3D 시연"></canvas>
+      <div class="views">
+        <div class="seg" id="views" role="group" aria-label="시점">
+          <button data-v="follow" aria-pressed="true" title="시작 방향(가)을 향해 뒤에서">뒤에서</button>
+          <button data-v="chase" title="몸이 도는 방향으로 카메라도 회전">등 뒤</button>
+          <button data-v="front" title="정면에서 보기">앞에서</button>
+          <button data-v="top" title="연무선 전체">위에서</button>
+        </div>
+        <div class="mini">
+          <button id="mirror" hidden aria-pressed="false">거울 모드</button>
+          <button id="resetView" title="시점 초기화"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5V1L7 6l5 5V7a5 5 0 1 1-5 5H5a7 7 0 1 0 7-7z"/></svg>초기화</button>
+        </div>
+      </div>
+      <div class="legend"><span class="l"><i></i>왼발</span><span class="r"><i></i>오른발</span><span>발자국 = 이번 동작 도착점</span></div>
+      <div class="hint" id="hint">▶ 재생을 누르면 준비부터 시작 · 드래그로 시점 회전</div>
+      <div class="kihap" id="kihap">기합!</div>
+      <div class="progress"><b id="prog"></b></div>
+    </div>
+    <div class="hud" aria-live="polite">
+      <div class="hud-num"><span id="hNum">준비</span><small id="hOf"></small><small class="draft" id="hDraft" hidden>미검증</small></div>
+      <div class="hud-body">
+        <div class="hud-stance" id="hStance"></div>
+        <div class="hud-tech" id="hTech"></div>
+        <div class="hud-tip" id="hTip"></div>
+      </div>
+    </div>
+  </main>
+
+  <section class="panel" id="panel">
+    <div class="transport">
+      <button id="bStart" title="처음으로" aria-label="처음으로"><svg viewBox="0 0 24 24"><path d="M6 5h2v14H6zM20 6v12l-10-6z"/></svg></button>
+      <button id="bPrev" title="이전 동작 (←)" aria-label="이전 동작"><svg viewBox="0 0 24 24"><path d="M16 6v12L6 12z"/></svg></button>
+      <button id="bPlay" class="play" title="재생 / 일시정지 (Space)"><svg viewBox="0 0 24 24" id="playIcon"><path d="M7 5v14l12-7z"/></svg><span id="playLabel">재생</span></button>
+      <button id="bNext" title="다음 동작 (→)" aria-label="다음 동작"><svg viewBox="0 0 24 24"><path d="M8 6v12l10-6z"/></svg></button>
+      <button id="bLoop" title="지금 동작만 반복" aria-label="지금 동작만 반복" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M7 7h10v3l4-4-4-4v3H5v6h2zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2z"/></svg></button>
+      <button id="bOpts" class="opt-btn" title="속도·쉼·구령 설정" aria-label="재생 설정" aria-expanded="false" aria-controls="opts"><svg viewBox="0 0 24 24"><path d="M3 6h11v2H3zm0 10h7v2H3zm14-11h2v2h2v2h-2v2h-2zm-4 10h2v2h6v2h-6v2h-2zM3 11h5v2H3zm9 0h9v2h-9zm-3-2h2v6H9z"/></svg></button>
+    </div>
+    <div class="opts" id="opts">
+      <span>속도</span><div class="chips" id="speeds"></div>
+      <span>동작 사이</span><div class="chips" id="gaps"></div>
+      <span>구령</span><div class="chips"><button id="bVoice" aria-pressed="false">음성으로 숫자 세기</button></div>
+    </div>
+    <ol class="moves" id="moves"></ol>
+  </section>
+</div>
+
+<script type="module" src="js/app.js"></script>
+</body></html>

@@ -1,0 +1,11 @@
+export const DEG = Math.PI / 180;
+export const LRS = { L: -1, R: 1 };
+export const oth = k => (k === 'L' ? 'R' : 'L');
+export const KO = k => (k === 'L' ? '왼' : '오른');
+export const em = k => `<em class="${k}">${KO(k)}</em>`;
+export const fwd = th => [-Math.sin(th), -Math.cos(th)];
+export const rgt = th => [Math.cos(th), -Math.sin(th)];
+export const clone = o => JSON.parse(JSON.stringify(o));
+export const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+export const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+export const $ = id => document.getElementById(id);
